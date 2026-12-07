@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Temu to Google Sheets</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <img src="../icons/icon-48.png" alt="" width="24" height="24" class="brand-icon">
+      <div>
+        <h1 class="brand-title">Temu to Google Sheet</h1>
+        <p class="brand-subtitle" id="sheet-badge">Checking configuration...</p>
+      </div>
+    </div>
+    <button type="button" id="open-options-btn" class="btn-icon" title="Configure Google Sheet">
+      Configure
+    </button>
+  </header>
+
+  <main class="main">
+    <div id="status-banner" class="status-banner status-info" role="status" aria-live="polite">
+      <span id="status-icon" class="status-dot" aria-hidden="true"></span>
+      <span id="status-text">Ready to collect from active Temu tab.</span>
+    </div>
+
+    <section id="setup-callout" class="callout" hidden>
+      <p>Google Sheet is not connected yet. Configure your Apps Script URL or Sheet ID once, and every click will auto-save.</p>
+      <button type="button" id="callout-options-btn" class="btn btn-primary btn-sm">Configure Google Sheet</button>
+    </section>
+
+    <form id="product-form" class="product-form" novalidate>
+      <div class="field">
+        <label for="field-title">Product Title</label>
+        <textarea id="field-title" name="title" rows="2" placeholder="Extracted product title..." required></textarea>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="field-sold">Sold</label>
+          <input type="text" id="field-sold" name="sold" placeholder="e.g. 10K+ sold">
+        </div>
+        <div class="field">
+          <label for="field-price">Price</label>
+          <input type="text" id="field-price" name="price" placeholder="e.g. CA$14.34" required>
+        </div>
+      </div>
+
+      <section class="images-section" aria-labelledby="images-heading">
+        <div class="section-head">
+          <h2 id="images-heading">Square Images (No Crop)</h2>
+          <span id="images-meta" class="meta-pill">0 images</span>
+        </div>
+        <div id="images-grid" class="images-grid">
+          <p class="empty-images">Square previews will appear here after collection.</p>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="submit" id="save-btn" class="btn btn-primary" disabled>Save to Sheet</button>
+        <button type="button" id="recollect-btn" class="btn btn-secondary">Re-Collect</button>
+        <button type="button" id="download-btn" class="btn btn-secondary" disabled>Download Imgs</button>
+      </div>
+    </form>
+
+    <div id="sheet-link-row" class="sheet-link-row" hidden>
+      <a id="open-sheet-link" href="#" target="_blank" rel="noopener noreferrer">Open Google Sheet &#8599;</a>
+      <span id="saved-row-label"></span>
+    </div>
+  </main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

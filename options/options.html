@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configure Google Sheet — Temu Collector</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="page-header">
+      <div class="brand">
+        <img src="../icons/icon-48.png" alt="" width="36" height="36" class="brand-icon">
+        <div>
+          <h1>Google Sheet (Excel) Configuration</h1>
+          <p>Configure where Temu product data &amp; square uncropped images are stored.</p>
+        </div>
+      </div>
+      <div id="save-toast" class="save-toast" role="status" aria-live="polite" hidden></div>
+    </header>
+
+    <form id="settings-form" novalidate>
+      <fieldset class="card">
+        <legend>1. Google Sheet Connection</legend>
+
+        <div class="radio-group" role="radiogroup" aria-label="Connection mode">
+          <div class="radio-option">
+            <input type="radio" id="mode-apps-script" name="connectionMode" value="apps_script" checked>
+            <label for="mode-apps-script">
+              <strong>Google Apps Script Web App (Recommended)</strong>
+              <span class="radio-desc">No Google Cloud project needed. Saves square images to Drive and embeds them right inside your Google Sheet cells.</span>
+            </label>
+          </div>
+          <div class="radio-option">
+            <input type="radio" id="mode-sheets-api" name="connectionMode" value="sheets_api">
+            <label for="mode-sheets-api">
+              <strong>Direct Google Sheets API v4 (Spreadsheet ID + OAuth Token)</strong>
+              <span class="radio-desc">Appends rows directly via Google Sheets REST API using your OAuth access token.</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="apps-script-section" class="sub-panel">
+          <div class="setup-box">
+            <div class="setup-head">
+              <h2>Quick 1-Minute Setup</h2>
+              <button type="button" id="copy-script-btn" class="btn btn-secondary btn-sm">Copy Apps Script (Code.gs)</button>
+            </div>
+            <ol>
+              <li>Open your Google Sheet, click <strong>Extensions &rarr; Apps Script</strong>.</li>
+              <li>Paste the copied script into <code>Code.gs</code> and click <strong>Save</strong>.</li>
+              <li>Click <strong>Deploy &rarr; New deployment &rarr; Select type: Web app</strong>.</li>
+              <li>Set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>, then click <strong>Deploy</strong>.</li>
+              <li>Paste the generated Web App URL below and click <strong>Test Connection</strong>.</li>
+            </ol>
+          </div>
+
+          <div class="field">
+            <label for="appsScriptUrl">Apps Script Web App URL <span aria-hidden="true">*</span></label>
+            <span id="appsScriptUrl-hint" class="hint">Format: https://script.google.com/macros/s/.../exec</span>
+            <input
+              type="url"
+              id="appsScriptUrl"
+              name="appsScriptUrl"
+              placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+              pattern="https://script\.google(usercontent)?\.com/.*"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              aria-describedby="appsScriptUrl-hint"
+              data-error="appsScriptUrl-error"
+              required
+            >
+            <div id="appsScriptUrl-error" class="error-msg">
+              <span role="img" aria-label="Error">&#10060;</span> Enter a valid Google Apps Script Web App URL starting with https://script.google.com/.
+            </div>
+          </div>
+        </div>
+
+        <div id="sheets-api-section" class="sub-panel" hidden>
+          <div class="field">
+            <label for="sheetsApiToken">Google OAuth Access Token <span aria-hidden="true">*</span></label>
+            <span id="sheetsApiToken-hint" class="hint">OAuth 2.0 token with <code>https://www.googleapis.com/auth/spreadsheets</code> scope.</span>
+            <div class="secret-row">
+              <input
+                type="password"
+                id="sheetsApiToken"
+                name="sheetsApiToken"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                aria-describedby="sheetsApiToken-hint"
+                data-error="sheetsApiToken-error"
+              >
+              <button type="button" id="toggle-token-btn" class="btn btn-secondary btn-sm" aria-pressed="false" aria-label="Show token">
+                Show
+              </button>
+            </div>
+            <div id="sheetsApiToken-error" class="error-msg">
+              <span role="img" aria-label="Error">&#10060;</span> Enter a valid Google OAuth access token.
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="spreadsheetId">Spreadsheet ID <span id="spreadsheet-req-mark" hidden aria-hidden="true">*</span></label>
+            <span id="spreadsheetId-hint" class="hint">Optional for bound Apps Script; required for Sheets API (from URL <code>/d/ID/edit</code>).</span>
+            <input
+              type="text"
+              id="spreadsheetId"
+              name="spreadsheetId"
+              placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              aria-describedby="spreadsheetId-hint"
+              data-error="spreadsheetId-error"
+            >
+            <div id="spreadsheetId-error" class="error-msg">
+              <span role="img" aria-label="Error">&#10060;</span> Enter your Google Spreadsheet ID.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="sheetName">Sheet Tab Name <span aria-hidden="true">*</span></label>
+            <span id="sheetName-hint" class="hint">Created automatically if it does not exist yet.</span>
+            <input
+              type="text"
+              id="sheetName"
+              name="sheetName"
+              value="Temu Products"
+              required
+              aria-describedby="sheetName-hint"
+              data-error="sheetName-error"
+            >
+            <div id="sheetName-error" class="error-msg">
+              <span role="img" aria-label="Error">&#10060;</span> Enter a sheet tab name (for example, Temu Products).
+            </div>
+          </div>
+        </div>
+
+        <div class="test-row">
+          <button type="button" id="test-conn-btn" class="btn btn-secondary">Test Connection</button>
+          <span id="test-conn-status" class="test-status" role="status" aria-live="polite"></span>
+        </div>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>2. Square Images (No Crop) &amp; Storage</legend>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="imageCount">Number of Images per Product</label>
+            <span id="imageCount-hint" class="hint">1 to 10 images converted to square without cropping.</span>
+            <input
+              type="text"
+              inputmode="numeric"
+              pattern="(10|[1-9])"
+              id="imageCount"
+              name="imageCount"
+              value="4"
+              required
+              aria-describedby="imageCount-hint"
+              data-error="imageCount-error"
+            >
+            <div id="imageCount-error" class="error-msg">
+              <span role="img" aria-label="Error">&#10060;</span> Enter a whole number from 1 to 10.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="squareSize">Square Output Size (px)</label>
+            <span id="squareSize-hint" class="hint">Images are padded to fit inside a 1:1 square with zero cropping.</span>
+            <select id="squareSize" name="squareSize" aria-describedby="squareSize-hint">
+              <option value="600">600 x 600 px</option>
+              <option value="800" selected>800 x 800 px (Recommended)</option>
+              <option value="1000">1000 x 1000 px</option>
+              <option value="1200">1200 x 1200 px</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="squareBackground">Square Padding Background</label>
+            <span id="squareBackground-hint" class="hint">Used to fill side/top margins when original image is rectangular.</span>
+            <select id="squareBackground" name="squareBackground" aria-describedby="squareBackground-hint">
+              <option value="#ffffff" selected>White (#FFFFFF)</option>
+              <option value="#000000">Black (#000000)</option>
+              <option value="transparent">Transparent (PNG)</option>
+              <option value="blur">Soft Blurred Edges</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="imageFormat">Output Format</label>
+            <span id="imageFormat-hint" class="hint">JPEG is smaller and faster for uploading; PNG is lossless.</span>
+            <select id="imageFormat" name="imageFormat" aria-describedby="imageFormat-hint">
+              <option value="image/jpeg" selected>JPEG (Fast, compact)</option>
+              <option value="image/png">PNG (Lossless / Transparent)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="imageMode">How Images Appear in Google Sheet</label>
+            <span id="imageMode-hint" class="hint">Choose whether square images are embedded in cells or stored as links.</span>
+            <select id="imageMode" name="imageMode" aria-describedby="imageMode-hint">
+              <option value="drive_formula" selected>In-cell =IMAGE() via Google Drive (Recommended)</option>
+              <option value="cell_image_dataurl">In-cell Image (Inline Data URL, no Drive folder)</option>
+              <option value="drive_url">Google Drive File URL (text link)</option>
+              <option value="original_formula">In-cell =IMAGE() from Temu URL</option>
+              <option value="original_url">Original Temu Image URL (text link)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="driveFolderName">Google Drive Folder Name</label>
+            <span id="driveFolderName-hint" class="hint">Where square images are saved when using Drive modes.</span>
+            <input
+              type="text"
+              id="driveFolderName"
+              name="driveFolderName"
+              value="Temu Square Images"
+              aria-describedby="driveFolderName-hint"
+            >
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>3. Columns &amp; Header Mapping</legend>
+        <p class="section-note">Enable or rename columns written to Row 1 of your Google Sheet.</p>
+
+        <div id="columns-list" class="columns-list"></div>
+
+        <div class="field image-prefix-field">
+          <label for="imageHeaderPrefix">Image Column Header Prefix</label>
+          <span id="imageHeaderPrefix-hint" class="hint">Generates columns like "Square Image 1", "Square Image 2", etc.</span>
+          <input
+            type="text"
+            id="imageHeaderPrefix"
+            name="imageHeaderPrefix"
+            value="Square Image"
+            required
+            aria-describedby="imageHeaderPrefix-hint"
+            data-error="imageHeaderPrefix-error"
+          >
+          <div id="imageHeaderPrefix-error" class="error-msg">
+            <span role="img" aria-label="Error">&#10060;</span> Enter a header prefix for image columns.
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>4. Extension Click Workflow</legend>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="autoCollectOnOpen" name="autoCollectOnOpen" checked>
+          <label for="autoCollectOnOpen">Auto-collect product data as soon as I click the extension icon</label>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="autoSaveOnCollect" name="autoSaveOnCollect" checked>
+          <label for="autoSaveOnCollect">Auto-save collected data straight into Google Sheet</label>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="autoDownloadImages" name="autoDownloadImages">
+          <label for="autoDownloadImages">Also download square uncropped images to Downloads/Temu-Square-Images</label>
+        </div>
+      </fieldset>
+
+      <div class="form-footer">
+        <button type="submit" id="save-settings-btn" class="btn btn-primary">Save Configuration</button>
+        <button type="button" id="reset-defaults-btn" class="btn btn-secondary">Reset Defaults</button>
+      </div>
+    </form>
+
+    <section class="card history-card" aria-labelledby="history-heading">
+      <div class="setup-head">
+        <h2 id="history-heading">Recent Collections</h2>
+        <button type="button" id="clear-history-btn" class="btn btn-secondary btn-sm">Clear History</button>
+      </div>
+      <div id="history-list" class="history-list">
+        <p class="empty-history">No products collected yet.</p>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>
